@@ -1,0 +1,228 @@
+{
+  "name": "API Health Monitor",
+  "nodes": [
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "82f595d0-84b2-4088-8869-0b0fc7da57e2",
+              "name": "startTime",
+              "value": "={{ Date.now() }}",
+              "type": "number"
+            },
+            {
+              "id": "72e093f2-9b65-4a2b-bc89-b27a0823942e",
+              "name": "",
+              "value": "",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        688,
+        16
+      ],
+      "id": "02d4b268-16fa-4c19-9221-78e67fad2153",
+      "name": "Start Timer"
+    },
+    {
+      "parameters": {
+        "jsCode": "const endTime = Date.now();\nconst config = $(\"Start Timer\").itemMatching(0).json;\nconst response = $input.first().json;\n\nconst apiName = config.apiName;\nconst responseTime = endTime - config.startTime;\nconst statusCode = response.statusCode ?? null;\nconst threshold = config.threshold;\n\nlet validData = false;\nlet errorMessage = null;\n\n// Check for connection errors\nif (response.error) {\n    errorMessage = typeof response.error === \"string\"\n        ? response.error\n        : response.error.message || \"Request failed\";\n} else if (statusCode === null) {\n    errorMessage = \"No HTTP status code received\";\n}\n\n// Validate API response\nif (apiName === \"JSONPlaceholder\") {\n    validData = response.body?.id === 1;\n} else if (apiName === \"Open-Meteo\") {\n    validData = typeof response.body?.current?.temperature_2m === \"number\";\n} else if (apiName === \"GitHub\") {\n    validData = response.body?.full_name === \"octocat/Hello-World\";\n}\n\n// Determine API health\nlet health;\n\nif (errorMessage || statusCode !== 200 || !validData) {\n    health = \"Unhealthy\";\n} else if (responseTime >= threshold) {\n    health = \"Degraded\";\n} else {\n    health = \"Healthy\";\n}\n\n// Return monitoring result\nreturn [{\n    json: {\n        apiName,\n        url: config.url,\n        statusCode,\n        responseTime,\n        threshold,\n        validData,\n        health,\n        errorMessage,\n        timestamp: new Date().toISOString()\n    }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1072,
+        16
+      ],
+      "id": "72757d93-967d-481e-ac37-e6046534dd50",
+      "name": "Evaluate API Health"
+    },
+    {
+      "parameters": {
+        "jsCode": "return [\n    {\n        json: {\n            apiName: \"JSONPlaceholder\",\n            url: \"https://jsonplaceholder.typicode.com/posts/1\",\n            threshold: 1000\n        }\n    },\n    {\n        json: {\n            apiName: \"Open-Meteo\",\n            url: \"https://api.open-meteo.com/v1/forecast?latitude=3.1390&longitude=101.6869&current=temperature_2m\",\n            threshold: 1000\n        }\n    },\n    {\n        json: {\n            apiName: \"GitHub\",\n            url: \"https://api.github.com/repos/octocat/Hello-World\",\n            threshold: 1000\n        }\n    }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        0
+      ],
+      "id": "21621beb-b335-43c1-9d69-1c7a0e13a6f8",
+      "name": "API List"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -16,
+        80
+      ],
+      "id": "08147f8f-5b8a-43d0-bc10-e146803d0b97",
+      "name": "Manual Trigger"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        448,
+        0
+      ],
+      "id": "e32eeff7-6b9c-4652-8768-8c8df8935fca",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.url }}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 5000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        880,
+        16
+      ],
+      "id": "553c126a-205c-407c-ab96-f8f33516668f",
+      "name": "API Health Check",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        -160
+      ],
+      "id": "3325e2a2-cef7-4fb7-b428-faa3798b150e",
+      "name": "Schedule Trigger"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Evaluate API Health": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Start Timer": {
+      "main": [
+        [
+          {
+            "node": "API Health Check",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "API List": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "API List",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Start Timer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "API Health Check": {
+      "main": [
+        [
+          {
+            "node": "Evaluate API Health",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "API List",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "timezone": "Asia/Kuala_Lumpur",
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "c2d1c784-ee24-4894-8d9a-08ac4089d7f5",
+  "meta": {
+    "instanceId": "de9104e8cb6cf013a13ae6af54ff0ac60148cb22bdcdc9d1f3131c8fc743d79b"
+  },
+  "nodeGroups": [],
+  "id": "VfFt86V6doBEsLXV",
+  "tags": []
+}
