@@ -1,4 +1,4 @@
-from flask import Flask, jsonify, request
+from flask import Flask, jsonify, request, render_template
 from database.db import get_logs, get_summary, insert_log
 
 app = Flask(__name__)
@@ -6,6 +6,11 @@ app = Flask(__name__)
 
 @app.route("/", methods=["GET"])
 def home():
+    return render_template("index.html")
+
+
+@app.route("/api/status", methods=["GET"])
+def server_status():
     return jsonify({
         "message": "API Health Monitor is running",
         "status": "online"
