@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <link rel="icon" href="data:,">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>API Health Monitor</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <header>
+        <div>
+            <h1>API Health Monitor</h1>
+            <p>Automated API Performance Monitoring</p>
+        </div>
+
+        <span id="connection-status">Connecting...</span>
+    </header>
+
+    <main class="container">
+
+        <section class="stats-grid">
+
+            <div class="stat-card">
+                <h3>Total Checks</h3>
+                <h2 id="total-checks">--</h2>
+            </div>
+
+            <div class="stat-card">
+                <h3>Average Response Time</h3>
+                <h2 id="average-response">--</h2>
+            </div>
+
+            <div class="stat-card healthy">
+                <h3>Healthy</h3>
+                <h2 id="healthy-count">--</h2>
+            </div>
+
+            <div class="stat-card degraded">
+                <h3>Degraded</h3>
+                <h2 id="degraded-count">--</h2>
+            </div>
+
+            <div class="stat-card unhealthy">
+                <h3>Unhealthy</h3>
+                <h2 id="unhealthy-count">--</h2>
+            </div>
+
+        </section>
+
+        <section class="panel">
+            <h2>Monitored APIs</h2>
+            <div id="api-cards"></div>
+        </section>
+
+        <section class="panel">
+            <h2>Response Time History</h2>
+            <canvas id="response-chart"></canvas>
+        </section>
+
+        <section class="panel">
+
+            <div class="panel-header">
+                <h2>Monitoring History</h2>
+
+                <select id="health-filter">
+                    <option value="All">All Statuses</option>
+                    <option value="Healthy">Healthy</option>
+                    <option value="Degraded">Degraded</option>
+                    <option value="Unhealthy">Unhealthy</option>
+                </select>
+            </div>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>API Name</th>
+                            <th>HTTP Status</th>
+                            <th>Response Time</th>
+                            <th>Health</th>
+                            <th>Checked At</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="logs-table"></tbody>
+                </table>
+            </div>
+
+        </section>
+
+        <footer>
+            <p>API Health Monitor | n8n, Flask & SQLite</p>
+            <p id="last-updated">Last updated: --</p>
+        </footer>
+
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+
+</body>
+
+</html>
