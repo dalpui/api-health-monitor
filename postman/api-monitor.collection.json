@@ -162,6 +162,38 @@
         }
       },
       "response": []
+    },
+    {
+      "name": "New Request",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"apiName\": \"JSONPlaceholder\",\r\n    \"url\": \"https://jsonplaceholder.typicode.com/posts/1\",\r\n    \"statusCode\": 200,\r\n    \"responseTime\": 350,\r\n    \"threshold\": 1000,\r\n    \"validData\": true,\r\n    \"health\": \"Healthy\",\r\n    \"errorMessage\": null,\r\n    \"timestamp\": \"2026-12-13T15:00:00Z\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://127.0.0.1:5000/api/logs",
+          "protocol": "http",
+          "host": [
+            "127",
+            "0",
+            "0",
+            "1"
+          ],
+          "port": "5000",
+          "path": [
+            "api",
+            "logs"
+          ]
+        }
+      },
+      "response": []
     }
   ],
   "variable": [

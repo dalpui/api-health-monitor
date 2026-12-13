@@ -123,6 +123,31 @@
       ],
       "id": "3325e2a2-cef7-4fb7-b428-faa3798b150e",
       "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:5000/api/logs",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json }}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1264,
+        16
+      ],
+      "id": "e8fac9f7-fce2-476c-bf45-d7d5dec498a9",
+      "name": "Save to Database"
     }
   ],
   "pinData": {},
@@ -131,7 +156,7 @@
       "main": [
         [
           {
-            "node": "Loop Over Items",
+            "node": "Save to Database",
             "type": "main",
             "index": 0
           }
@@ -204,6 +229,17 @@
           }
         ]
       ]
+    },
+    "Save to Database": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": true,
@@ -218,7 +254,7 @@
     "callerPolicy": "workflowsFromSameOwner",
     "availableInMCP": false
   },
-  "versionId": "c2d1c784-ee24-4894-8d9a-08ac4089d7f5",
+  "versionId": "b6603f6c-8b02-4e8f-9602-e679458e5f52",
   "meta": {
     "instanceId": "de9104e8cb6cf013a13ae6af54ff0ac60148cb22bdcdc9d1f3131c8fc743d79b"
   },
