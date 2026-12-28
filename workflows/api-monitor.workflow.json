@@ -242,7 +242,7 @@
       ]
     }
   },
-  "active": true,
+  "active": false,
   "settings": {
     "executionOrder": "v1",
     "binaryMode": "separate",
@@ -255,9 +255,6 @@
     "availableInMCP": false
   },
   "versionId": "b6603f6c-8b02-4e8f-9602-e679458e5f52",
-  "meta": {
-    "instanceId": "de9104e8cb6cf013a13ae6af54ff0ac60148cb22bdcdc9d1f3131c8fc743d79b"
-  },
   "nodeGroups": [],
   "id": "VfFt86V6doBEsLXV",
   "tags": []

@@ -2,9 +2,7 @@
   "info": {
     "_postman_id": "73faf698-3648-4ad6-b8e8-35a66040e384",
     "name": "API Health Monitor",
-    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "_exporter_id": "60041570",
-    "_collection_link": "https://go.postman.co/collection/60041570-73faf698-3648-4ad6-b8e8-35a66040e384?source=collection_link"
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
     {
